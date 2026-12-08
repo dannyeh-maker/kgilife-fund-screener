@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>凱基人壽 10 年配息標的篩選（依配息率排序）</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --primary-text: #0369a1;
+      --pos: #059669;
+      --pos-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --yield: #b45309;
+      --yield-bg: #fffbeb;
+      --yield-border: #fcd34d;
+      --neg: #dc2626;
+      --neg-bg: #fef2f2;
+      --badge-month-bg: #fef3c7;
+      --badge-month-text: #b45309;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f4c81 100%);
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      height: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .controls {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 0 38px 0 38px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .filter-group {
+      margin-bottom: 8px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .chip.toggle-active {
+      background: var(--pos-bg);
+      border-color: #10b981;
+      color: var(--pos);
+      font-weight: 600;
+    }
+
+    .chip.fav-active {
+      background: var(--warn-bg);
+      border-color: #f59e0b;
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .result-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .result-count strong {
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .sort-select {
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 10px;
+      outline: none;
+    }
+
+    .summary-strip {
+      max-width: 720px;
+      margin: 0 auto 8px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-box .s-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .summary-box .s-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .summary-box .s-val.pos { color: var(--pos); }
+    .summary-box .s-val.yield { color: var(--yield); }
+
+    .card-list {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 4px 16px calc(80px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fund-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-rank {
+      background: #f1f5f9;
+      color: #475569;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-code {
+      background: #0f172a;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+
+    .badge-type {
+      background: var(--primary-light);
+      color: var(--primary-text);
+    }
+
+    .badge-curr {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .badge-freq {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .badge-freq.monthly {
+      background: var(--badge-month-bg);
+      color: var(--badge-month-text);
+    }
+
+    .badge-status {
+      background: var(--neg-bg);
+      color: var(--neg);
+    }
+
+    .fav-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .fav-btn.active {
+      color: #f59e0b;
+    }
+
+    .fund-name {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.38;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box {
+      border-radius: 10px;
+      padding: 8px 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .metric-box.yield-box {
+      background: var(--yield-bg);
+      border-color: var(--yield-border);
+    }
+
+    .metric-box.pos {
+      background: var(--pos-bg);
+      border-color: #a7f3d0;
+    }
+
+    .metric-box.warn {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-box.yield-box .metric-val { color: var(--yield); }
+    .metric-box.pos .metric-val { color: var(--pos); }
+    .metric-box.warn .metric-val { color: #c2410c; }
+
+    .sub-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+    }
+
+    .sub-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sub-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sub-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .sub-val.pos { color: var(--pos); }
+    .sub-val.neg { color: var(--neg); }
+
+    .note-line {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--primary-text);
+      background: var(--primary-light);
+      padding: 5px 8px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin: 8px 0 16px;
+    }
+
+    .reset-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      height: 40px;
+      padding: 0 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 600px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body p, .modal-body li {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .modal-body ul {
+      padding-left: 18px;
+      margin: 8px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">凱基人壽 10 年配息標的</h1>
+        <div class="app-subtitle">依近12月配息率排序｜10Y 本金損失 ≤ 10%</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="copyListBtn" type="button">複製名單</button>
+        <button class="icon-btn" id="infoBtn" type="button">說明</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="篩選條件">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="搜尋代碼、基金名稱、公司（如 聯博、0056）"
+        autocomplete="off"
+      />
+      <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="清除搜尋">✕</button>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">配息頻率</span>
+      <div class="chip-row" id="freqChips"></div>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">標的類別 &amp; 幣別</span>
+      <div class="chip-row" id="typeChips"></div>
+    </div>
+
+    <div class="filter-group" style="margin-bottom:0;">
+      <div class="chip-row" id="quickToggles">
+        <button class="chip toggle-active" id="toggleHasYield" type="button">只看近1年有配息</button>
+        <button class="chip" id="togglePositive" type="button">本金正成長 (≥0%)</button>
+        <button class="chip toggle-active" id="toggleExcludeClosed" type="button">排除暫停/撤銷</button>
+        <button class="chip" id="toggleFavOnly" type="button">★ 只看收藏</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="result-count">顯示 <strong id="matchCount">0</strong> / 80 檔</div>
+    <select id="sortSelect" class="sort-select" aria-label="排序方式">
+      <option value="yield_desc">排序：近12月配息率 (高→低)</option>
+      <option value="nav10y_desc">排序：10Y 本金變化 (高→低)</option>
+      <option value="total10y_desc">排序：10Y 含息報酬 (高→低)</option>
+      <option value="y3_desc">排序：近 3 年報酬 (高→低)</option>
+      <option value="y1_desc">排序：近 1 年報酬 (高→低)</option>
+    </select>
+  </div>
+
+  <div class="summary-strip" id="summaryStrip">
+    <div class="summary-box">
+      <div class="s-label">最高配息率</div>
+      <div class="s-val yield" id="statMaxYield">-</div>
+    </div>
+    <div class="summary-box">
+      <div class="s-label">平均配息率</div>
+      <div class="s-val yield" id="statAvgYield">-</div>
+    </div>
+    <div class="summary-box">
+      <div class="s-label">本金正成長</div>
+      <div class="s-val pos" id="statPos">-</div>
+    </div>
+  </div>
+
+  <main class="card-list" id="cardList"></main>
+
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">配息率與篩選口徑說明</h2>
+        <button class="modal-close" id="closeModalBtn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>資料來源：</strong>凱基人壽投資型保險專區（<code>kgilife.moneydj.com</code>），資料基準日 2026/12/04～2026/12/07，全數以<strong>原幣計價</strong>。</p>
+        <ul>
+          <li><strong>近 12 月配息率（TTM）：</strong>以各標的官方配息紀錄頁近 12 個月累計配息金額（或資產提減撥回金額）÷ 最新同幣別淨值／市價計算。富蘭克林部分年度配息基金（如 FLZ13、FLZ06、FLZ12、FLZ07、FLZ08、FLZ04）之高配息率包含年度「資本利得配息」，每年波動幅度較大，請留意區分。</li>
+          <li><strong>10Y 本金變化（不含息）：</strong>衡量過去 10 年配息發放後，期末單位淨值（ETF 為市價）相較 10 年前之增減；本清單全數滿足 <code>≥ -10%</code>。</li>
+          <li><strong>10Y 總報酬（含息）：</strong>加計期間配息或資產提減撥回後之累積原幣報酬率。</li>
+          <li><strong>使用技巧：</strong>點黑色代碼可直接複製；點「★」可收藏；點上方「複製名單」可貼到 LINE 或記事本。</li>
+        </ul>
+        <p style="font-size:12px;color:#64748b;">※ 過去配息率與績效不代表未來表現，實際可申購標的以您投保之凱基人壽保單條款為準。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FUNDS = [
+      // A. 國內投信基金 (6)
+      { code: "ACCS04", name: "景順全球科技基金", type: "國內", curr: "台幣", freq: "年配", inc: "1996/11/18", nav10y: 442.63, total10y: 449.08, y1: 13.67, y3: 90.00, status: "正常", yield: 0, lastDiv: "2001/02/01", yNote: "近年無配息紀錄" },
+      { code: "ACIC1001", name: "野村全球高股息基金季配型新臺幣計價", type: "國內", curr: "台幣", freq: "季配", inc: "2007/10/01", nav10y: 94.91, total10y: 152.03, y1: 25.67, y3: 85.32, status: "正常", yield: 3.20, lastDiv: "2026/10/07" },
+      { code: "ACIC1801", name: "野村亞太高股息基金季配型新臺幣計價", type: "國內", curr: "台幣", freq: "季配", inc: "2007/10/01", nav10y: 70.66, total10y: 98.32, y1: 26.59, y3: 68.80, status: "正常", yield: 0.51, lastDiv: "2026/10/07" },
+      { code: "ACDD49", name: "安聯四季雙收入息組合基金-B類型(月配息)-人民幣", type: "國內", curr: "人民幣", freq: "月配", inc: "2015/06/09", nav10y: 45.45, total10y: 85.17, y1: 1.29, y3: 28.61, status: "正常", yield: 2.27, lastDiv: "2026/11/27" },
+      { code: "ACKY19", name: "元大全球不動產證券化基金(B)-配息型", type: "國內", curr: "台幣", freq: "月配", inc: "2005/06/02", nav10y: 32.67, total10y: 63.48, y1: 16.29, y3: 37.54, status: "正常", yield: 1.86, lastDiv: "2026/12/03" },
+      { code: "ACTI27", name: "聯博亞太多重資產基金-AD類型(新台幣)", type: "國內", curr: "台幣", freq: "月配", inc: "2014/11/27", nav10y: 21.47, total10y: 95.49, y1: 21.21, y3: 76.77, status: "正常", yield: 4.63, lastDiv: "2026/11/30" },
+
+      // B. ETF (13)
+      { code: "0052.TW", name: "富邦台灣科技指數證券投資信託基金", type: "ETF", curr: "台幣", freq: "年配", inc: "2006/08/28", nav10y: 828.36, total10y: 1190.38, y1: 60.52, y3: 246.98, status: "正常", yield: 2.26, lastDiv: "2026/04/20" },
+      { code: "QQQ", name: "邱比－那斯達克100指數基金(QQQ)", type: "ETF", curr: "美元", freq: "季配", inc: "1999/03/10", nav10y: 461.54, total10y: 506.51, y1: 5.55, y3: 72.37, status: "正常", yield: 0.47, lastDiv: "2026/09/21" },
+      { code: "0050.TW", name: "元大台灣卓越50指數基金", type: "ETF", curr: "台幣", freq: "半年配", inc: "2003/06/25", nav10y: 442.33, total10y: 639.35, y1: 58.13, y3: 214.65, status: "正常", yield: 1.75, lastDiv: "2026/07/21" },
+      { code: "006208.TW", name: "富邦台灣采吉50證券投資信託基金", type: "ETF", curr: "台幣", freq: "半年配", inc: "2012/06/22", nav10y: 435.35, total10y: 659.20, y1: 58.43, y3: 215.74, status: "正常", yield: 4.18, lastDiv: "2026/11/17" },
+      { code: "VOO", name: "Vanguard S&P 500 ETF", type: "ETF", curr: "美元", freq: "季配", inc: "2010/09/07", nav10y: 229.89, total10y: 290.66, y1: 7.59, y3: 65.65, status: "正常", yield: 1.11, lastDiv: "2026/09/28" },
+      { code: "SPY", name: "SPDR標普500指數ETF", type: "ETF", curr: "美元", freq: "季配", inc: "1993/01/22", nav10y: 229.45, total10y: 287.86, y1: 7.53, y3: 65.31, status: "正常", yield: 1.04, lastDiv: "2026/09/18" },
+      { code: "DIA", name: "鑽石－道瓊工業指數基金(DIA)", type: "ETF", curr: "美元", freq: "月配", inc: "1998/01/14", nav10y: 164.05, total10y: 220.08, y1: 7.48, y3: 46.67, status: "正常", yield: 1.41, lastDiv: "2026/11/20" },
+      { code: "VT", name: "Vanguard全世界股票ETF", type: "ETF", curr: "美元", freq: "季配", inc: "2008/06/24", nav10y: 148.70, total10y: 208.56, y1: 8.56, y3: 61.38, status: "正常", yield: 1.60, lastDiv: "2026/09/18" },
+      { code: "0056.TW", name: "元大台灣高股息基金", type: "ETF", curr: "台幣", freq: "季配", inc: "2007/12/13", nav10y: 109.83, total10y: 331.66, y1: 46.96, y3: 86.60, status: "正常", yield: 10.60, lastDiv: "2026/10/22" },
+      { code: "IEV", name: "ISHARES歐洲ETF", type: "ETF", curr: "美元", freq: "半年配", inc: "2000/07/25", nav10y: 87.07, total10y: 150.60, y1: 8.04, y3: 50.97, status: "正常", yield: 2.87, lastDiv: "2026/06/15" },
+      { code: "83188.HK", name: "華夏滬深300指數ETF", type: "ETF", curr: "人民幣", freq: "年配", inc: "2012/07/17", nav10y: 16.13, total10y: 14.21, y1: -11.82, y3: 16.99, status: "正常", yield: 1.33, lastDiv: "2026/07/24" },
+      { code: "83118.HK", name: "嘉實MSCI中國A股指數ETF", type: "ETF", curr: "人民幣", freq: "年配", inc: "2012/10/12", nav10y: 11.03, total10y: 5.27, y1: -12.05, y3: 9.01, status: "正常", yield: 0, lastDiv: "2022/10/25", yNote: "近年無配息紀錄" },
+      { code: "82822.HK", name: "CSOP富時中國A50ETF", type: "ETF", curr: "人民幣", freq: "年配", inc: "2012/08/28", nav10y: 9.96, total10y: 8.32, y1: -15.89, y3: 7.91, status: "正常", yield: 3.04, lastDiv: "2025/12/19" },
+
+      // C. 類全委帳戶 (2)
+      { code: "TFFD", name: "瀚亞享富全權委託管理帳戶(美元)", type: "類全委", curr: "美元", freq: "年配", inc: "2012/05/15", nav10y: 53.53, total10y: 80.97, y1: 2.29, y3: 24.09, status: "正常", yield: 2.83, lastDiv: "2026/04/15", yNote: "近1年資產提減 $0.4432/單位（10年淨值 10.20→15.66）" },
+      { code: "TFSJ", name: "瀚亞享鑫全權委託管理帳戶(美元)", type: "類全委", curr: "美元", freq: "月配", inc: "2015/09/07", nav10y: 3.13, total10y: 64.72, y1: -1.24, y3: 11.80, status: "正常", yield: 6.25, lastDiv: "2026/11/13", yNote: "近12月資產提減 $0.5983/單位（10年淨值 9.28→9.57）" },
+
+      // D. 境外基金 (59)
+      { code: "JFZ72", name: "摩根基金－美國企業成長基金 - JPM 美國企業成長(美元)－A股(分派)", type: "境外", curr: "美元", freq: "年配", inc: "2000/10/20", nav10y: 360.68, total10y: 370.01, y1: -8.45, y3: 46.63, status: "正常", yield: 0.02, lastDiv: "2026/09/17" },
+      { code: "FLZ07", name: "富蘭克林高科技基金美元A股", type: "境外", curr: "美元", freq: "年配", inc: "1968/01/01", nav10y: 275.15, total10y: 350.32, y1: -5.61, y3: 56.20, status: "正常", yield: 11.66, lastDiv: "2025/12/22", yNote: "含年度資本利得稅前配息，每年波動較大" },
+      { code: "TLZ55", name: "安聯東方入息基金-A配息類股(美元)", type: "境外", curr: "美元", freq: "年配", inc: "2003/11/03", nav10y: 183.21, total10y: 203.01, y1: 7.50, y3: 51.31, status: "正常", yield: 1.28, lastDiv: "2025/12/15" },
+      { code: "FTZ29", name: "富達基金—義大利基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1990/10/01", nav10y: 180.30, total10y: 205.76, y1: 15.14, y3: 70.77, status: "正常", yield: 1.25, lastDiv: "2026/08/03" },
+      { code: "MAM14", name: "宏利環球基金-印度股票基金AA股", type: "境外", curr: "美元", freq: "年配", inc: "2006/11/30", nav10y: 179.27, total10y: 181.81, y1: 5.50, y3: 24.14, status: "正常", yield: 0, lastDiv: "2020/10/23", yNote: "近年無配息紀錄" },
+      { code: "MAM08", name: "宏利環球基金-美國股票基金AA股", type: "境外", curr: "美元", freq: "年配", inc: "2007/11/19", nav10y: 174.46, total10y: 176.88, y1: 4.07, y3: 42.10, status: "正常", yield: 0, lastDiv: "-", yNote: "無配息紀錄" },
+      { code: "FTZ25", name: "富達基金—南歐基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1990/10/01", nav10y: 166.81, total10y: 179.65, y1: 17.99, y3: 97.78, status: "正常", yield: 0.75, lastDiv: "2026/08/03" },
+      { code: "FTZ08", name: "富達基金—日本股票ESG基金(A股日圓)", type: "境外", curr: "日圓", freq: "年配", inc: "1990/10/01", nav10y: 166.78, total10y: 168.18, y1: 15.02, y3: 54.40, status: "正常", yield: 0, lastDiv: "2013/08/01", yNote: "近年無配息紀錄" },
+      { code: "FTZ66", name: "富達基金—全球金融服務基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "2000/09/01", nav10y: 149.27, total10y: 156.78, y1: 13.49, y3: 60.94, status: "正常", yield: 0.23, lastDiv: "2026/08/03" },
+      { code: "PLZ01", name: "霸菱亞洲增長基金-A類美元配息型", type: "境外", curr: "美元", freq: "年配", inc: "1987/02/03", nav10y: 145.43, total10y: 148.28, y1: 12.42, y3: 69.27, status: "正常", yield: 0, lastDiv: "2025/05/01", yNote: "近18個月無配息" },
+      { code: "GSF06", name: "晉達環球策略基金─環球策略股票基金C收益股份", type: "境外", curr: "美元", freq: "年配", inc: "2000/06/30", nav10y: 141.88, total10y: 144.61, y1: 4.95, y3: 55.34, status: "正常", yield: 0, lastDiv: "2025/12/31", yNote: "最近期配息金額為 0" },
+      { code: "FTZ27", name: "富達基金—德國基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1990/10/01", nav10y: 126.74, total10y: 131.87, y1: 10.13, y3: 55.20, status: "正常", yield: 0, lastDiv: "2024/08/01", yNote: "近18個月無配息" },
+      { code: "TLZ57", name: "安聯全球永續發展基金-A配息類股(美元)", type: "境外", curr: "美元", freq: "年配", inc: "2003/01/02", nav10y: 121.59, total10y: 138.19, y1: -1.86, y3: 20.68, status: "正常", yield: 1.61, lastDiv: "2025/12/15" },
+      { code: "HSZ06", name: "匯豐環球投資基金─印度股票 AD", type: "境外", curr: "美元", freq: "年配", inc: "1996/02/29", nav10y: 116.00, total10y: 117.23, y1: -1.43, y3: 17.52, status: "正常", yield: 0, lastDiv: "2014/07/08", yNote: "近年無配息紀錄" },
+      { code: "PLZ07", name: "霸菱全球新興市場基金-A類美元配息型", type: "境外", curr: "美元", freq: "年配", inc: "1992/02/24", nav10y: 110.03, total10y: 117.30, y1: 12.21, y3: 61.92, status: "正常", yield: 0.08, lastDiv: "2026/05/01" },
+      { code: "TLZ45", name: "安聯全球生物科技基金-A配息類股(歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1998/01/09", nav10y: 109.45, total10y: 129.21, y1: 30.18, y3: 67.17, status: "正常", yield: 1.72, lastDiv: "2026/03/02" },
+      { code: "TLZ06", name: "安聯全球資源基金-A配息類股(歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1983/07/25", nav10y: 107.30, total10y: 141.18, y1: 12.08, y3: 62.26, status: "正常", yield: 2.19, lastDiv: "2026/03/02" },
+      { code: "FTZ60", name: "富達基金－歐盟50基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1996/10/08", nav10y: 105.83, total10y: 169.24, y1: 10.80, y3: 52.12, status: "正常", yield: 2.41, lastDiv: "2026/08/03" },
+      { code: "JFZ24", name: "摩根基金－歐洲基金 - JPM 歐洲(美元)－A股(分派)", type: "境外", curr: "美元", freq: "年配", inc: "2001/06/01", nav10y: 104.57, total10y: 152.36, y1: 5.40, y3: 49.46, status: "正常", yield: 2.07, lastDiv: "2026/09/17" },
+      { code: "JFH01", name: "摩根基金－大中華基金 - JPM 大中華(美元)－A股(分派)(已撤銷核備)", type: "境外", curr: "美元", freq: "年配", inc: "2001/05/18", nav10y: 103.43, total10y: 105.00, y1: -5.56, y3: 41.86, status: "已撤銷核備", yield: 0.05, lastDiv: "2026/09/17" },
+      { code: "FTZ05", name: "富達基金—美國基金 (A股美元)", type: "境外", curr: "美元", freq: "年配", inc: "1990/10/01", nav10y: 93.35, total10y: 94.53, y1: 6.26, y3: 28.08, status: "正常", yield: 0, lastDiv: "-", yNote: "無配息紀錄" },
+      { code: "FTZ30", name: "富達基金—瑞士基金 (A股瑞士法郎)", type: "境外", curr: "瑞郎", freq: "年配", inc: "1995/02/13", nav10y: 92.13, total10y: 95.21, y1: 20.35, y3: 38.63, status: "正常", yield: 0, lastDiv: "2020/08/03", yNote: "近年無配息紀錄" },
+      { code: "FLZ08", name: "富蘭克林高成長基金A股", type: "境外", curr: "美元", freq: "季配", inc: "1987/01/14", nav10y: 86.99, total10y: 197.66, y1: 8.52, y3: 39.40, status: "正常", yield: 9.37, lastDiv: "2026/10/20", yNote: "含2025/12年度資本利得稅前配息" },
+      { code: "FLZ06", name: "富蘭克林成長基金A股", type: "境外", curr: "美元", freq: "年配", inc: "1948/03/31", nav10y: 84.79, total10y: 252.39, y1: 3.91, y3: 48.84, status: "正常", yield: 13.78, lastDiv: "2025/12/22", yNote: "含年度資本利得稅前配息，每年波動較大" },
+      { code: "FTZ10", name: "富達基金—太平洋基金 (A股美元)", type: "境外", curr: "美元", freq: "年配", inc: "1994/01/10", nav10y: 84.62, total10y: 86.16, y1: 5.26, y3: 50.17, status: "正常", yield: 0.09, lastDiv: "2026/08/03" },
+      { code: "FTZ23", name: "富達基金—歐洲小型企業基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1995/12/01", nav10y: 78.73, total10y: 83.60, y1: 9.94, y3: 30.40, status: "正常", yield: 0.63, lastDiv: "2026/08/03" },
+      { code: "FTZ22", name: "富達基金—歐洲基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1990/10/01", nav10y: 72.69, total10y: 93.11, y1: 13.02, y3: 43.40, status: "正常", yield: 1.30, lastDiv: "2026/08/03" },
+      { code: "PLZ49", name: "霸菱歐洲精選信託基金-A類歐元配息型", type: "境外", curr: "歐元", freq: "半年配", inc: "2001/08/15", nav10y: 72.34, total10y: 84.04, y1: 12.58, y3: 29.80, status: "正常", yield: 1.02, lastDiv: "2026/09/01" },
+      { code: "IOF70", name: "瀚亞投資-全球價值股票基金Admc1(美元穩定月配)", type: "境外", curr: "美元", freq: "月配", inc: "2014/02/14", nav10y: 65.50, total10y: 133.09, y1: 10.69, y3: 63.95, status: "正常", yield: 8.02, lastDiv: "2026/12/01" },
+      { code: "CTZJ3", name: "景順環球股票收益基金A-穩定月配息股 美元", type: "境外", curr: "美元", freq: "月配", inc: "2014/12/10", nav10y: 61.54, total10y: 177.27, y1: 15.57, y3: 59.66, status: "正常", yield: 6.29, lastDiv: "2026/12/01" },
+      { code: "PYZF4", name: "施羅德環球基金系列-環球收益股票(美元)A1-月配固定", type: "境外", curr: "美元", freq: "月配", inc: "2005/07/29", nav10y: 57.74, total10y: 116.73, y1: 19.04, y3: 55.20, status: "正常", yield: 3.37, lastDiv: "2026/11/19" },
+      { code: "SHZN6", name: "貝萊德全球股票收益基金 A6 美元 (穩定配息)", type: "境外", curr: "美元", freq: "月配", inc: "2012/02/01", nav10y: 52.56, total10y: 101.50, y1: 2.61, y3: 33.55, status: "正常", yield: 1.95, lastDiv: "2026/11/30" },
+      { code: "PLZ11", name: "霸菱大東協基金-A類美元配息型", type: "境外", curr: "美元", freq: "年配", inc: "2008/08/01", nav10y: 51.17, total10y: 66.89, y1: -2.97, y3: 25.27, status: "正常", yield: 2.10, lastDiv: "2026/05/01" },
+      { code: "FLZ04", name: "富蘭克林公用事業基金美元A1股(暫停申購)", type: "境外", curr: "美元", freq: "季配", inc: "1948/09/30", nav10y: 49.53, total10y: 166.00, y1: 6.47, y3: 60.10, status: "暫停申購", yield: 7.77, lastDiv: "2026/09/21", yNote: "含年度資本利得稅前配息" },
+      { code: "JFH02", name: "摩根基金－中國基金 - JPM 中國(美元)－A股(分派)", type: "境外", curr: "美元", freq: "年配", inc: "1994/07/04", nav10y: 41.59, total10y: 42.55, y1: -19.50, y3: 12.42, status: "正常", yield: 0.42, lastDiv: "2026/09/17" },
+      { code: "FLZ36", name: "富蘭克林坦伯頓全球平衡基金美元A(Qdis)股", type: "境外", curr: "美元", freq: "月配", inc: "1994/06/01", nav10y: 37.13, total10y: 94.77, y1: 14.51, y3: 48.62, status: "正常", yield: 5.76, lastDiv: "2026/12/01", yNote: "實際為季配(Qdis)，以近4季合計計算" },
+      { code: "FTZ13", name: "富達基金—東協基金 (A股美元)", type: "境外", curr: "美元", freq: "年配", inc: "1990/10/01", nav10y: 31.28, total10y: 49.10, y1: -3.93, y3: 23.28, status: "正常", yield: 2.00, lastDiv: "2026/08/03" },
+      { code: "FTZ61", name: "富達基金—永續發展全球存股優勢基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1999/09/01", nav10y: 29.81, total10y: 74.00, y1: 18.90, y3: 51.27, status: "正常", yield: 3.52, lastDiv: "2026/08/03" },
+      { code: "FLZ28", name: "富蘭克林坦伯頓拉丁美洲基金美元A(Ydis)股(暫停申購)", type: "境外", curr: "美元", freq: "年配", inc: "1991/02/28", nav10y: 23.06, total10y: 62.21, y1: -1.75, y3: 19.81, status: "暫停申購", yield: 3.31, lastDiv: "2026/07/01" },
+      { code: "TLZ76", name: "安聯歐洲高息股票基金-AM穩定月收類股(美元避險)", type: "境外", curr: "美元", freq: "月配", inc: "2013/10/02", nav10y: 19.86, total10y: 135.88, y1: 23.58, y3: 62.34, status: "正常", yield: 6.65, lastDiv: "2026/11/16" },
+      { code: "FLZ13", name: "富蘭克林坦伯頓成長基金 A股", type: "境外", curr: "美元", freq: "年配", inc: "1954/11/29", nav10y: 18.98, total10y: 81.22, y1: -0.17, y3: 35.35, status: "正常", yield: 14.57, lastDiv: "2025/12/12", yNote: "含年度資本利得稅前配息，每年波動較大" },
+      { code: "SHZT9", name: "貝萊德全球智慧數據股票入息基金A6 美元", type: "境外", curr: "美元", freq: "月配", inc: "2014/10/08", nav10y: 11.36, total10y: 135.49, y1: 12.57, y3: 51.86, status: "正常", yield: 8.03, lastDiv: "2026/11/30" },
+      { code: "ALBA4", name: "聯博-新興市場多元收益基金AD月配級別美元", type: "境外", curr: "美元", freq: "月配", inc: "2013/03/21", nav10y: 11.31, total10y: 86.33, y1: 10.24, y3: 59.77, status: "正常", yield: 6.01, lastDiv: "2026/11/30" },
+      { code: "FTZ31", name: "富達基金-歐洲多重資產收益基金(A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1994/10/17", nav10y: 9.17, total10y: 35.21, y1: 4.53, y3: 20.78, status: "正常", yield: 3.45, lastDiv: "2026/08/03" },
+      { code: "FLZ12", name: "富蘭克林坦伯頓世界基金A股", type: "境外", curr: "美元", freq: "年配", inc: "1978/01/17", nav10y: 9.07, total10y: 97.20, y1: 1.32, y3: 51.61, status: "正常", yield: 13.32, lastDiv: "2025/12/22", yNote: "含年度資本利得稅前配息，每年波動較大" },
+      { code: "JFZA4", name: "摩根基金－亞太入息基金 - JPM亞太入息(美元)－A股(每月派息)", type: "境外", curr: "美元", freq: "月配", inc: "2012/05/25", nav10y: 5.79, total10y: 63.47, y1: 4.58, y3: 36.09, status: "正常", yield: 4.43, lastDiv: "2026/11/10" },
+      { code: "FLZ38", name: "富蘭克林坦伯頓美元短期票券基金美元A(Mdis)股", type: "境外", curr: "美元", freq: "月配", inc: "1994/06/01", nav10y: 1.34, total10y: 25.52, y1: 3.69, y3: 13.61, status: "正常", yield: 3.62, lastDiv: "2026/12/01" },
+      { code: "FLZ11", name: "富蘭克林貨幣市場(暫停申購)", type: "境外", curr: "美元", freq: "日配", inc: "1976/05/01", nav10y: 0.00, total10y: 18.89, y1: 3.32, y3: 12.54, status: "暫停申購", yield: 3.32, lastDiv: "2026/12/04" },
+      { code: "JFZA5", name: "摩根投資基金－多重收益基金(美元對沖) - A股(每月派息)", type: "境外", curr: "美元", freq: "月配", inc: "2012/08/31", nav10y: -2.73, total10y: 63.77, y1: 5.14, y3: 29.94, status: "正常", yield: 5.97, lastDiv: "2026/11/10" },
+      { code: "JFZA3", name: "摩根投資基金－多重收益基金(美元對沖) - A股(每季派息)", type: "境外", curr: "美元", freq: "季配", inc: "2012/01/13", nav10y: -3.06, total10y: 64.12, y1: 5.15, y3: 30.00, status: "正常", yield: 6.20, lastDiv: "2026/11/10" },
+      { code: "FTZ18", name: "富達基金—泰國基金 (A股美元)", type: "境外", curr: "美元", freq: "年配", inc: "1990/10/01", nav10y: -3.18, total10y: 9.97, y1: 14.56, y3: 17.45, status: "正常", yield: 2.72, lastDiv: "2026/08/03" },
+      { code: "SHZ94", name: "貝萊德環球政府債券基金 A3 美元", type: "境外", curr: "美元", freq: "月配", inc: "2003/09/01", nav10y: -5.03, total10y: 9.65, y1: -1.00, y3: 7.75, status: "正常", yield: 2.96, lastDiv: "2026/11/30" },
+      { code: "CTZG0", name: "景順亞洲資產配置基金A-月配息股 美元", type: "境外", curr: "美元", freq: "月配", inc: "2013/06/19", nav10y: -5.26, total10y: 14.26, y1: 2.52, y3: 26.63, status: "正常", yield: 1.49, lastDiv: "2026/12/01" },
+      { code: "SHZM1", name: "貝萊德世界債券基金 A3 美元", type: "境外", curr: "美元", freq: "月配", inc: "2004/04/02", nav10y: -5.64, total10y: 15.33, y1: -0.86, y3: 9.62, status: "正常", yield: 3.32, lastDiv: "2026/11/30" },
+      { code: "ALBJ2", name: "聯博-全球靈活收益基金AT級別美元", type: "境外", curr: "美元", freq: "月配", inc: "2012/02/03", nav10y: -5.76, total10y: 12.47, y1: -0.15, y3: 8.40, status: "正常", yield: 3.03, lastDiv: "2026/11/30" },
+      { code: "SHZ98", name: "貝萊德美元非投資等級債券基金 A3 美元(暫停申購)", type: "境外", curr: "美元", freq: "月配", inc: "2003/09/01", nav10y: -6.29, total10y: 52.32, y1: 0.01, y3: 19.58, status: "暫停申購", yield: 5.65, lastDiv: "2026/11/30" },
+      { code: "SHZ93", name: "貝萊德環球非投資等級債券基金 A3 美元", type: "境外", curr: "美元", freq: "月配", inc: "2007/06/08", nav10y: -6.31, total10y: 50.03, y1: 0.17, y3: 19.97, status: "正常", yield: 5.73, lastDiv: "2026/11/30" },
+      { code: "SHZL3", name: "貝萊德新興市場債券基金A3美元", type: "境外", curr: "美元", freq: "月配", inc: "2004/10/01", nav10y: -8.08, total10y: 38.06, y1: -0.23, y3: 26.47, status: "正常", yield: 5.00, lastDiv: "2026/11/30" },
+      { code: "JFZ75", name: "摩根基金-美國複合收益債券基金-A股(分派)", type: "境外", curr: "美元", freq: "年配", inc: "2000/09/15", nav10y: -9.14, total10y: 12.63, y1: -1.83, y3: 8.96, status: "正常", yield: 3.69, lastDiv: "2026/09/17" }
+    ];
+
+    const FAV_KEY = "kgilife_10y_favs_v1";
+    let favorites = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+      if (Array.isArray(saved)) favorites = new Set(saved);
+    } catch (_) {}
+
+    const state = {
+      query: "",
+      freq: "全部",
+      typeOrCurr: "全部",
+      hasYield: true,
+      onlyPositive: false,
+      excludeClosed: true,
+      favOnly: false,
+      sort: "yield_desc"
+    };
+
+    const FREQ_OPTIONS = ["全部", "月配", "季配", "半年配", "年配", "日配"];
+    const TYPE_CURR_OPTIONS = [
+      { label: "全部", kind: "all" },
+      { label: "境外", kind: "type" },
+      { label: "ETF", kind: "type" },
+      { label: "國內", kind: "type" },
+      { label: "類全委", kind: "type" },
+      { label: "美元", kind: "curr" },
+      { label: "台幣", kind: "curr" },
+      { label: "歐元", kind: "curr" },
+      { label: "人民幣", kind: "curr" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    function fmtPct(v, signed = true) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "-";
+      return (signed && v > 0 ? "+" : "") + v.toFixed(2) + "%";
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function saveFavs() {
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+      } catch (_) {}
+    }
+
+    function renderFilterChips() {
+      const freqWrap = $("freqChips");
+      freqWrap.innerHTML = FREQ_OPTIONS.map((f) => {
+        const count = f === "全部" ? FUNDS.length : FUNDS.filter((x) => x.freq === f).length;
+        return `<button type="button" class="chip ${state.freq === f ? "active" : ""}" data-freq="${f}">${f} (${count})</button>`;
+      }).join("");
+
+      const tcWrap = $("typeChips");
+      tcWrap.innerHTML = TYPE_CURR_OPTIONS.map((opt) => {
+        const key = opt.kind === "all" ? "全部" : `${opt.kind}:${opt.label}`;
+        return `<button type="button" class="chip ${state.typeOrCurr === key ? "active" : ""}" data-tc="${key}">${opt.label}</button>`;
+      }).join("");
+    }
+
+    function getFilteredFunds() {
+      const q = state.query.trim().toLowerCase();
+      let list = FUNDS.filter((f) => {
+        if (state.freq !== "全部" && f.freq !== state.freq) return false;
+        if (state.typeOrCurr !== "全部") {
+          const [kind, val] = state.typeOrCurr.split(":");
+          if (kind === "type" && f.type !== val) return false;
+          if (kind === "curr" && f.curr !== val) return false;
+        }
+        if (state.hasYield && f.yield <= 0) return false;
+        if (state.onlyPositive && f.nav10y < 0) return false;
+        if (state.excludeClosed && f.status !== "正常") return false;
+        if (state.favOnly && !favorites.has(f.code)) return false;
+        if (q) {
+          const hay = `${f.code} ${f.name} ${f.type} ${f.curr} ${f.freq}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.sort === "yield_desc") return (b.yield - a.yield) || (b.nav10y - a.nav10y);
+        if (state.sort === "nav10y_desc") return b.nav10y - a.nav10y;
+        if (state.sort === "total10y_desc") return b.total10y - a.total10y;
+        if (state.sort === "y3_desc") return b.y3 - a.y3;
+        if (state.sort === "y1_desc") return b.y1 - a.y1;
+        return 0;
+      });
+      return list;
+    }
+
+    function render() {
+      const list = getFilteredFunds();
+      $("matchCount").textContent = list.length;
+
+      const maxYield = list.length ? Math.max(...list.map((f) => f.yield)) : 0;
+      $("statMaxYield").textContent = list.length ? fmtPct(maxYield, false) : "-";
+
+      const avgYield = list.length
+        ? list.reduce((acc, f) => acc + f.yield, 0) / list.length
+        : 0;
+      $("statAvgYield").textContent = list.length ? fmtPct(avgYield, false) : "-";
+
+      const posCount = list.filter((f) => f.nav10y >= 0).length;
+      $("statPos").textContent = `${posCount} 檔`;
+
+      const container = $("cardList");
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:32px;">📭</div>
+            <p>目前篩選條件下沒有符合的標的</p>
+            <button type="button" class="reset-btn" id="resetFiltersBtn">重設篩選條件</button>
+          </div>`;
+        const resetBtn = $("resetFiltersBtn");
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            state.query = "";
+            state.freq = "全部";
+            state.typeOrCurr = "全部";
+            state.hasYield = false;
+            state.onlyPositive = false;
+            state.excludeClosed = false;
+            state.favOnly = false;
+            $("searchInput").value = "";
+            $("clearSearchBtn").classList.remove("visible");
+            syncToggleButtons();
+            renderFilterChips();
+            render();
+          };
+        }
+        return;
+      }
+
+      container.innerHTML = list.map((f, idx) => {
+        const isFav = favorites.has(f.code);
+        const navClass = f.nav10y >= 0 ? "pos" : "warn";
+        const y1Class = f.y1 >= 0 ? "pos" : "neg";
+        const y3Class = f.y3 >= 0 ? "pos" : "neg";
+        const freqClass = f.freq === "月配" ? "monthly" : "";
+        const statusBadge = f.status !== "正常"
+          ? `<span class="badge badge-status">${f.status}</span>`
+          : "";
+        const noteHtml = f.yNote ? `<div class="note-line">💡 ${f.yNote}</div>` : "";
+
+        return `
+          <article class="fund-card">
+            <div class="card-top">
+              <div class="badges">
+                <span class="badge badge-rank">#${idx + 1}</span>
+                <span class="badge badge-code" data-copy="${f.code}" title="點擊複製代碼">${f.code}</span>
+                <span class="badge badge-freq ${freqClass}">${f.freq}</span>
+                <span class="badge badge-type">${f.type}</span>
+                <span class="badge badge-curr">${f.curr}</span>
+                ${statusBadge}
+              </div>
+              <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav="${f.code}" aria-label="收藏">
+                ${isFav ? "★" : "☆"}
+              </button>
+            </div>
+            <h3 class="fund-name">${f.name}</h3>
+            <div class="metrics-grid">
+              <div class="metric-box yield-box">
+                <div class="metric-label">近12月配息率</div>
+                <div class="metric-val">${fmtPct(f.yield, false)}</div>
+              </div>
+              <div class="metric-box ${navClass}">
+                <div class="metric-label">10Y 本金變化</div>
+                <div class="metric-val">${fmtPct(f.nav10y)}</div>
+              </div>
+              <div class="metric-box pos">
+                <div class="metric-label">10Y 含息報酬</div>
+                <div class="metric-val">${fmtPct(f.total10y)}</div>
+              </div>
+            </div>
+            <div class="sub-metrics">
+              <div class="sub-item">
+                <span class="sub-label">近 1 年</span>
+                <span class="sub-val ${y1Class}">${fmtPct(f.y1)}</span>
+              </div>
+              <div class="sub-item">
+                <span class="sub-label">近 3 年</span>
+                <span class="sub-val ${y3Class}">${fmtPct(f.y3)}</span>
+              </div>
+              <div class="sub-item">
+                <span class="sub-label">最近除息日</span>
+                <span class="sub-val">${f.lastDiv || "-"}</span>
+              </div>
+            </div>
+            ${noteHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function syncToggleButtons() {
+      $("toggleHasYield").classList.toggle("toggle-active", state.hasYield);
+      $("togglePositive").classList.toggle("toggle-active", state.onlyPositive);
+      $("toggleExcludeClosed").classList.toggle("toggle-active", state.excludeClosed);
+      $("toggleFavOnly").classList.toggle("fav-active", state.favOnly);
+    }
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      $("clearSearchBtn").classList.toggle("visible", state.query.length > 0);
+      render();
+    });
+
+    $("clearSearchBtn").addEventListener("click", () => {
+      state.query = "";
+      $("searchInput").value = "";
+      $("clearSearchBtn").classList.remove("visible");
+      render();
+    });
+
+    $("freqChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-freq]");
+      if (!btn) return;
+      state.freq = btn.dataset.freq;
+      renderFilterChips();
+      render();
+    });
+
+    $("typeChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tc]");
+      if (!btn) return;
+      state.typeOrCurr = btn.dataset.tc;
+      renderFilterChips();
+      render();
+    });
+
+    $("toggleHasYield").addEventListener("click", () => {
+      state.hasYield = !state.hasYield;
+      syncToggleButtons();
+      render();
+    });
+
+    $("togglePositive").addEventListener("click", () => {
+      state.onlyPositive = !state.onlyPositive;
+      syncToggleButtons();
+      render();
+    });
+
+    $("toggleExcludeClosed").addEventListener("click", () => {
+      state.excludeClosed = !state.excludeClosed;
+      syncToggleButtons();
+      render();
+    });
+
+    $("toggleFavOnly").addEventListener("click", () => {
+      state.favOnly = !state.favOnly;
+      syncToggleButtons();
+      render();
+    });
+
+    $("sortSelect").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      render();
+    });
+
+    $("cardList").addEventListener("click", (e) => {
+      const favBtn = e.target.closest("[data-fav]");
+      if (favBtn) {
+        const code = favBtn.dataset.fav;
+        if (favorites.has(code)) {
+          favorites.delete(code);
+          showToast(`已取消收藏 ${code}`);
+        } else {
+          favorites.add(code);
+          showToast(`已收藏 ${code}`);
+        }
+        saveFavs();
+        render();
+        return;
+      }
+
+      const codeBadge = e.target.closest("[data-copy]");
+      if (codeBadge) {
+        const code = codeBadge.dataset.copy;
+        navigator.clipboard?.writeText(code)
+          .then(() => showToast(`已複製代碼：${code}`))
+          .catch(() => showToast(`代碼：${code}`));
+      }
+    });
+
+    $("copyListBtn").addEventListener("click", () => {
+      const list = getFilteredFunds();
+      if (!list.length) {
+        showToast("目前清單為空");
+        return;
+      }
+      const lines = [
+        `【凱基人壽 10 年配息標的（依配息率排序，共 ${list.length} 檔）】`,
+        ...list.map((f, i) => `${i + 1}. [${f.code}] ${f.name} (${f.freq}/${f.curr})｜配息率 ${fmtPct(f.yield, false)}｜10Y本金 ${fmtPct(f.nav10y)}｜10Y含息 ${fmtPct(f.total10y)}`)
+      ];
+      navigator.clipboard?.writeText(lines.join("\n"))
+        .then(() => showToast(`已複製 ${list.length} 檔名單`))
+        .catch(() => showToast("複製失敗，請改用長按選取"));
+    });
+
+    $("infoBtn").addEventListener("click", () => $("infoModal").classList.add("open"));
+    $("closeModalBtn").addEventListener("click", () => $("infoModal").classList.remove("open"));
+    $("infoModal").addEventListener("click", (e) => {
+      if (e.target === $("infoModal")) $("infoModal").classList.remove("open");
+    });
+
+    renderFilterChips();
+    syncToggleButtons();
+    render();
+  </script>
+</body>
+</html>
