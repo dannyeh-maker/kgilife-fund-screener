@@ -374,16 +374,46 @@
       color: var(--neg);
     }
 
+    .payout-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .payout-tab {
+      height: 36px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .payout-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .payout-tab.active.unit-tab {
+      color: #4338ca;
+    }
+
     .badge-cash {
       background: #dcfce7;
       color: #166534;
-      cursor: pointer;
     }
 
     .badge-unit {
       background: #e0e7ff;
       color: #3730a3;
-      cursor: pointer;
     }
 
     .fav-btn {
@@ -631,10 +661,7 @@
       <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="清除搜尋">✕</button>
     </div>
 
-    <div class="filter-group">
-      <span class="filter-label">配息方式（配息／配單位數）</span>
-      <div class="chip-row" id="payoutChips"></div>
-    </div>
+    <div class="payout-tabs" id="payoutChips" role="tablist" aria-label="配息與配單位數切換"></div>
 
     <div class="filter-group">
       <span class="filter-label">配息頻率</span>
@@ -657,7 +684,7 @@
   </section>
 
   <div class="toolbar">
-    <div class="result-count">顯示 <strong id="matchCount">0</strong> / 80 檔</div>
+    <div class="result-count">顯示 <strong id="matchCount">0</strong> / <span id="totalCount">83</span> 筆</div>
     <select id="sortSelect" class="sort-select" aria-label="排序方式">
       <option value="yield_desc">排序：近12月配息率 (高→低)</option>
       <option value="nav10y_desc">排序：10Y 本金變化 (高→低)</option>
@@ -696,7 +723,12 @@
           <li><strong>近 12 月配息率（TTM）：</strong>以各標的官方配息紀錄頁近 12 個月累計配息金額（或資產提減撥回金額）÷ 最新同幣別淨值／市價計算。富蘭克林部分年度配息基金（如 FLZ13、FLZ06、FLZ12、FLZ07、FLZ08、FLZ04）之高配息率包含年度「資本利得配息」，每年波動幅度較大，請留意區分。</li>
           <li><strong>10Y 本金變化（不含息）：</strong>衡量過去 10 年配息發放後，期末單位淨值（ETF 為市價）相較 10 年前之增減；本清單全數滿足 <code>≥ -10%</code>。</li>
           <li><strong>10Y 總報酬（含息）：</strong>加計期間配息或資產提減撥回後之累積原幣報酬率。</li>
-          <li><strong>配息方式（配息／配單位數）：</strong>依凱基人壽 MoneyDJ 官方標的資料，80 檔滿 10 年合格標的中，明確拆分為獨立「現金」與「單位數」標的代碼者共 <strong>3 檔</strong>（<code>SHZT9</code> 貝萊德智慧數據入息：現金 <code>TFTA</code>／單位數 <code>TFO4</code>；<code>TLZ76</code> 安聯歐洲高息：現金 <code>TFTS</code>／單位數 <code>TFP9</code>；<code>JFZA5</code> 摩根多重收益：現金 <code>TFSH</code>／單位數 <code>TFO7</code>，單位數版均限連結一生傳富、招財進保、世紀贏家商品）。其餘 77 檔於系統中未另設單位數代碼，屬於「一般配息」，實際給付方式依各保單條款而定。</li>
+          <li><strong>配息 vs. 配單位數完全分開：</strong>有同時提供「現金配息版」與「配單位數版」的 3 檔基金（貝萊德智慧數據入息 A6、安聯歐洲高息 AM、摩根多重收益月配），已拆分為各自獨立的卡片與凱基標的代碼，互不混雜：
+            <ul>
+              <li><strong>配息版（共 80 筆）</strong>：包含現金版 <code>TFTA</code>、<code>TFTS</code>、<code>TFSH</code> 及其他 77 檔一般配息標的。</li>
+              <li><strong>配單位數版（共 3 筆）</strong>：獨立顯示 <code>TFO4</code>（貝萊德）、<code>TFP9</code>（安聯）、<code>TFO7</code>（摩根），均限連結一生傳富、招財進保、世紀贏家商品。</li>
+            </ul>
+          </li>
           <li><strong>使用技巧：</strong>點黑色代碼可直接複製；點「★」可收藏；點上方「複製名單」可貼到 LINE 或記事本。</li>
         </ul>
         <p style="font-size:12px;color:#64748b;">※ 過去配息率與績效不代表未來表現，實際可申購標的以您投保之凱基人壽保單條款為準。</p>
@@ -775,16 +807,19 @@
       { code: "FTZ13", name: "富達基金—東協基金 (A股美元)", type: "境外", curr: "美元", freq: "年配", inc: "1990/10/01", nav10y: 31.28, total10y: 49.10, y1: -3.93, y3: 23.28, status: "正常", yield: 2.00, lastDiv: "2026/08/03" },
       { code: "FTZ61", name: "富達基金—永續發展全球存股優勢基金 (A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1999/09/01", nav10y: 29.81, total10y: 74.00, y1: 18.90, y3: 51.27, status: "正常", yield: 3.52, lastDiv: "2026/08/03" },
       { code: "FLZ28", name: "富蘭克林坦伯頓拉丁美洲基金美元A(Ydis)股(暫停申購)", type: "境外", curr: "美元", freq: "年配", inc: "1991/02/28", nav10y: 23.06, total10y: 62.21, y1: -1.75, y3: 19.81, status: "暫停申購", yield: 3.31, lastDiv: "2026/07/01" },
-      { code: "TLZ76", name: "安聯歐洲高息股票基金-AM穩定月收類股(美元避險)", type: "境外", curr: "美元", freq: "月配", inc: "2013/10/02", nav10y: 19.86, total10y: 135.88, y1: 23.58, y3: 62.34, status: "正常", yield: 6.65, lastDiv: "2026/11/16", payout: "dual", cashCode: "TFTS", unitCode: "TFP9", unitPolicy: "僅供一生傳富、招財進保、世紀贏家商品連結" },
+      { id: "TFTS", code: "TLZ76", kgiCode: "TFTS", name: "安聯歐洲高息股票基金-AM穩定月收類股(美元避險) (月配/現金)", type: "境外", curr: "美元", freq: "月配", inc: "2013/10/02", nav10y: 19.86, total10y: 135.88, y1: 23.58, y3: 62.34, status: "正常", yield: 6.65, lastDiv: "2026/11/16", payout: "cash", yNote: "凱基現金配息版代碼：TFTS" },
+      { id: "TFP9", code: "TLZ76", kgiCode: "TFP9", name: "安聯歐洲高息股票基金-AM穩定月收類股(美元避險) (月配/單位數)", type: "境外", curr: "美元", freq: "月配", inc: "2013/10/02", nav10y: 19.86, total10y: 135.88, y1: 23.58, y3: 62.34, status: "正常", yield: 6.65, lastDiv: "2026/11/16", payout: "unit", yNote: "凱基配單位數版代碼：TFP9（僅供一生傳富、招財進保、世紀贏家商品連結）" },
       { code: "FLZ13", name: "富蘭克林坦伯頓成長基金 A股", type: "境外", curr: "美元", freq: "年配", inc: "1954/11/29", nav10y: 18.98, total10y: 81.22, y1: -0.17, y3: 35.35, status: "正常", yield: 14.57, lastDiv: "2025/12/12", yNote: "含年度資本利得稅前配息，每年波動較大" },
-      { code: "SHZT9", name: "貝萊德全球智慧數據股票入息基金A6 美元", type: "境外", curr: "美元", freq: "月配", inc: "2014/10/08", nav10y: 11.36, total10y: 135.49, y1: 12.57, y3: 51.86, status: "正常", yield: 8.03, lastDiv: "2026/11/30", payout: "dual", cashCode: "TFTA", unitCode: "TFO4", unitPolicy: "僅供一生傳富、招財進保、世紀贏家商品連結" },
+      { id: "TFTA", code: "SHZT9", kgiCode: "TFTA", name: "貝萊德全球智慧數據股票入息基金A6 美元 (月配/現金)", type: "境外", curr: "美元", freq: "月配", inc: "2014/10/08", nav10y: 11.36, total10y: 135.49, y1: 12.57, y3: 51.86, status: "正常", yield: 8.03, lastDiv: "2026/11/30", payout: "cash", yNote: "凱基現金配息版代碼：TFTA" },
+      { id: "TFO4", code: "SHZT9", kgiCode: "TFO4", name: "貝萊德全球智慧數據股票入息基金A6 美元 (月配/單位數)", type: "境外", curr: "美元", freq: "月配", inc: "2014/10/08", nav10y: 11.36, total10y: 135.49, y1: 12.57, y3: 51.86, status: "正常", yield: 8.03, lastDiv: "2026/11/30", payout: "unit", yNote: "凱基配單位數版代碼：TFO4（僅供一生傳富、招財進保、世紀贏家商品連結）" },
       { code: "ALBA4", name: "聯博-新興市場多元收益基金AD月配級別美元", type: "境外", curr: "美元", freq: "月配", inc: "2013/03/21", nav10y: 11.31, total10y: 86.33, y1: 10.24, y3: 59.77, status: "正常", yield: 6.01, lastDiv: "2026/11/30" },
       { code: "FTZ31", name: "富達基金-歐洲多重資產收益基金(A股歐元)", type: "境外", curr: "歐元", freq: "年配", inc: "1994/10/17", nav10y: 9.17, total10y: 35.21, y1: 4.53, y3: 20.78, status: "正常", yield: 3.45, lastDiv: "2026/08/03" },
       { code: "FLZ12", name: "富蘭克林坦伯頓世界基金A股", type: "境外", curr: "美元", freq: "年配", inc: "1978/01/17", nav10y: 9.07, total10y: 97.20, y1: 1.32, y3: 51.61, status: "正常", yield: 13.32, lastDiv: "2025/12/22", yNote: "含年度資本利得稅前配息，每年波動較大" },
       { code: "JFZA4", name: "摩根基金－亞太入息基金 - JPM亞太入息(美元)－A股(每月派息)", type: "境外", curr: "美元", freq: "月配", inc: "2012/05/25", nav10y: 5.79, total10y: 63.47, y1: 4.58, y3: 36.09, status: "正常", yield: 4.43, lastDiv: "2026/11/10" },
       { code: "FLZ38", name: "富蘭克林坦伯頓美元短期票券基金美元A(Mdis)股", type: "境外", curr: "美元", freq: "月配", inc: "1994/06/01", nav10y: 1.34, total10y: 25.52, y1: 3.69, y3: 13.61, status: "正常", yield: 3.62, lastDiv: "2026/12/01" },
       { code: "FLZ11", name: "富蘭克林貨幣市場(暫停申購)", type: "境外", curr: "美元", freq: "日配", inc: "1976/05/01", nav10y: 0.00, total10y: 18.89, y1: 3.32, y3: 12.54, status: "暫停申購", yield: 3.32, lastDiv: "2026/12/04" },
-      { code: "JFZA5", name: "摩根投資基金－多重收益基金(美元對沖) - A股(每月派息)", type: "境外", curr: "美元", freq: "月配", inc: "2012/08/31", nav10y: -2.73, total10y: 63.77, y1: 5.14, y3: 29.94, status: "正常", yield: 5.97, lastDiv: "2026/11/10", payout: "dual", cashCode: "TFSH", unitCode: "TFO7", unitPolicy: "僅供一生傳富、招財進保、世紀贏家商品連結" },
+      { id: "TFSH", code: "JFZA5", kgiCode: "TFSH", name: "摩根投資基金－多重收益基金(美元對沖) - A股(每月派息) (月配/現金)", type: "境外", curr: "美元", freq: "月配", inc: "2012/08/31", nav10y: -2.73, total10y: 63.77, y1: 5.14, y3: 29.94, status: "正常", yield: 5.97, lastDiv: "2026/11/10", payout: "cash", yNote: "凱基現金配息版代碼：TFSH" },
+      { id: "TFO7", code: "JFZA5", kgiCode: "TFO7", name: "摩根投資基金－多重收益基金(美元對沖) - A股(每月派息) (月配/單位數)", type: "境外", curr: "美元", freq: "月配", inc: "2012/08/31", nav10y: -2.73, total10y: 63.77, y1: 5.14, y3: 29.94, status: "正常", yield: 5.97, lastDiv: "2026/11/10", payout: "unit", yNote: "凱基配單位數版代碼：TFO7（僅供一生傳富、招財進保、世紀贏家商品連結）" },
       { code: "JFZA3", name: "摩根投資基金－多重收益基金(美元對沖) - A股(每季派息)", type: "境外", curr: "美元", freq: "季配", inc: "2012/01/13", nav10y: -3.06, total10y: 64.12, y1: 5.15, y3: 30.00, status: "正常", yield: 6.20, lastDiv: "2026/11/10" },
       { code: "FTZ18", name: "富達基金—泰國基金 (A股美元)", type: "境外", curr: "美元", freq: "年配", inc: "1990/10/01", nav10y: -3.18, total10y: 9.97, y1: 14.56, y3: 17.45, status: "正常", yield: 2.72, lastDiv: "2026/08/03" },
       { code: "SHZ94", name: "貝萊德環球政府債券基金 A3 美元", type: "境外", curr: "美元", freq: "月配", inc: "2003/09/01", nav10y: -5.03, total10y: 9.65, y1: -1.00, y3: 7.75, status: "正常", yield: 2.96, lastDiv: "2026/11/30" },
@@ -806,7 +841,7 @@
 
     const state = {
       query: "",
-      payout: "all",
+      payout: "cash",
       freq: "全部",
       typeOrCurr: "全部",
       hasYield: true,
@@ -817,12 +852,14 @@
     };
 
     const PAYOUT_OPTIONS = [
-      { key: "all", label: "全部" },
-      { key: "cash", label: "配息（現金版）" },
+      { key: "cash", label: "配息" },
       { key: "unit", label: "配單位數" },
-      { key: "standard", label: "一般配息" }
+      { key: "all", label: "全部" }
     ];
     const FREQ_OPTIONS = ["全部", "月配", "季配", "半年配", "年配", "日配"];
+
+    const getPayoutMode = (f) => (f.payout === "unit" ? "unit" : "cash");
+    const getItemId = (f) => f.id || f.code;
     const TYPE_CURR_OPTIONS = [
       { label: "全部", kind: "all" },
       { label: "境外", kind: "type" },
@@ -859,15 +896,20 @@
     function renderFilterChips() {
       const payoutWrap = $("payoutChips");
       payoutWrap.innerHTML = PAYOUT_OPTIONS.map((p) => {
-        let count = FUNDS.length;
-        if (p.key === "cash" || p.key === "unit") count = FUNDS.filter((x) => x.payout === "dual").length;
-        else if (p.key === "standard") count = FUNDS.filter((x) => x.payout !== "dual").length;
-        return `<button type="button" class="chip ${state.payout === p.key ? "active" : ""}" data-payout="${p.key}">${p.label} (${count})</button>`;
+        const count = p.key === "all"
+          ? FUNDS.length
+          : FUNDS.filter((x) => getPayoutMode(x) === p.key).length;
+        const extraCls = p.key === "unit" ? "unit-tab" : "";
+        return `<button type="button" role="tab" aria-selected="${state.payout === p.key}" class="payout-tab ${extraCls} ${state.payout === p.key ? "active" : ""}" data-payout="${p.key}">${p.label} (${count})</button>`;
       }).join("");
+
+      const basePool = state.payout === "all"
+        ? FUNDS
+        : FUNDS.filter((x) => getPayoutMode(x) === state.payout);
 
       const freqWrap = $("freqChips");
       freqWrap.innerHTML = FREQ_OPTIONS.map((f) => {
-        const count = f === "全部" ? FUNDS.length : FUNDS.filter((x) => x.freq === f).length;
+        const count = f === "全部" ? basePool.length : basePool.filter((x) => x.freq === f).length;
         return `<button type="button" class="chip ${state.freq === f ? "active" : ""}" data-freq="${f}">${f} (${count})</button>`;
       }).join("");
 
@@ -881,9 +923,7 @@
     function getFilteredFunds() {
       const q = state.query.trim().toLowerCase();
       let list = FUNDS.filter((f) => {
-        if (state.payout === "cash" && f.payout !== "dual") return false;
-        if (state.payout === "unit" && f.payout !== "dual") return false;
-        if (state.payout === "standard" && f.payout === "dual") return false;
+        if (state.payout !== "all" && getPayoutMode(f) !== state.payout) return false;
         if (state.freq !== "全部" && f.freq !== state.freq) return false;
         if (state.typeOrCurr !== "全部") {
           const [kind, val] = state.typeOrCurr.split(":");
@@ -893,9 +933,9 @@
         if (state.hasYield && f.yield <= 0) return false;
         if (state.onlyPositive && f.nav10y < 0) return false;
         if (state.excludeClosed && f.status !== "正常") return false;
-        if (state.favOnly && !favorites.has(f.code)) return false;
+        if (state.favOnly && !favorites.has(getItemId(f))) return false;
         if (q) {
-          const hay = `${f.code} ${f.name} ${f.type} ${f.curr} ${f.freq}`.toLowerCase();
+          const hay = `${f.code} ${f.kgiCode || ""} ${f.name} ${f.type} ${f.curr} ${f.freq} ${getPayoutMode(f) === "unit" ? "配單位數 單位數" : "配息 現金"}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -914,7 +954,11 @@
 
     function render() {
       const list = getFilteredFunds();
+      const poolTotal = state.payout === "all"
+        ? FUNDS.length
+        : FUNDS.filter((x) => getPayoutMode(x) === state.payout).length;
       $("matchCount").textContent = list.length;
+      $("totalCount").textContent = poolTotal;
 
       const maxYield = list.length ? Math.max(...list.map((f) => f.yield)) : 0;
       $("statMaxYield").textContent = list.length ? fmtPct(maxYield, false) : "-";
@@ -957,7 +1001,9 @@
       }
 
       container.innerHTML = list.map((f, idx) => {
-        const isFav = favorites.has(f.code);
+        const itemId = getItemId(f);
+        const displayCode = f.kgiCode || f.code;
+        const isFav = favorites.has(itemId);
         const navClass = f.nav10y >= 0 ? "pos" : "warn";
         const y1Class = f.y1 >= 0 ? "pos" : "neg";
         const y3Class = f.y3 >= 0 ? "pos" : "neg";
@@ -965,36 +1011,25 @@
         const statusBadge = f.status !== "正常"
           ? `<span class="badge badge-status">${f.status}</span>`
           : "";
-        let payoutBadge = "";
-        let payoutNote = "";
-        if (f.payout === "dual") {
-          if (state.payout === "unit") {
-            payoutBadge = `<span class="badge badge-unit" data-copy="${f.unitCode}" title="點擊複製凱基單位數代碼">配單位數 · ${f.unitCode}</span>`;
-            payoutNote = `凱基單位數代碼 ${f.unitCode}（${f.unitPolicy}）`;
-          } else if (state.payout === "cash") {
-            payoutBadge = `<span class="badge badge-cash" data-copy="${f.cashCode}" title="點擊複製凱基現金配息代碼">配息(現金) · ${f.cashCode}</span>`;
-            payoutNote = `凱基現金配息代碼 ${f.cashCode}（另有單位數版 ${f.unitCode}）`;
-          } else {
-            payoutBadge = `<span class="badge badge-cash" data-copy="${f.cashCode}" title="點擊複製現金版代碼">現金 ${f.cashCode}</span><span class="badge badge-unit" data-copy="${f.unitCode}" title="點擊複製單位數版代碼">單位數 ${f.unitCode}</span>`;
-            payoutNote = `支援配息(現金 ${f.cashCode})與配單位數(${f.unitCode}，${f.unitPolicy})`;
-          }
-        }
-        const combinedNote = [payoutNote, f.yNote].filter(Boolean).join("｜");
-        const noteHtml = combinedNote ? `<div class="note-line">💡 ${combinedNote}</div>` : "";
+        const isUnit = getPayoutMode(f) === "unit";
+        const payoutBadge = isUnit
+          ? `<span class="badge badge-unit">配單位數</span>`
+          : (f.kgiCode ? `<span class="badge badge-cash">配息(現金)</span>` : `<span class="badge badge-cash">配息</span>`);
+        const noteHtml = f.yNote ? `<div class="note-line">💡 ${f.yNote}</div>` : "";
 
         return `
           <article class="fund-card">
             <div class="card-top">
               <div class="badges">
                 <span class="badge badge-rank">#${idx + 1}</span>
-                <span class="badge badge-code" data-copy="${f.code}" title="點擊複製代碼">${f.code}</span>
+                <span class="badge badge-code" data-copy="${displayCode}" title="點擊複製代碼">${displayCode}</span>
+                ${payoutBadge}
                 <span class="badge badge-freq ${freqClass}">${f.freq}</span>
                 <span class="badge badge-type">${f.type}</span>
                 <span class="badge badge-curr">${f.curr}</span>
-                ${payoutBadge}
                 ${statusBadge}
               </div>
-              <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav="${f.code}" aria-label="收藏">
+              <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav="${itemId}" aria-label="收藏">
                 ${isFav ? "★" : "☆"}
               </button>
             </div>
@@ -1138,8 +1173,8 @@
         return;
       }
       const lines = [
-        `【凱基人壽 10 年配息標的（依配息率排序，共 ${list.length} 檔）】`,
-        ...list.map((f, i) => `${i + 1}. [${f.code}] ${f.name} (${f.freq}/${f.curr})｜配息率 ${fmtPct(f.yield, false)}｜10Y本金 ${fmtPct(f.nav10y)}｜10Y含息 ${fmtPct(f.total10y)}`)
+        `【凱基人壽 10 年配息標的（${state.payout === "unit" ? "配單位數" : state.payout === "cash" ? "配息" : "全部"}，共 ${list.length} 筆）】`,
+        ...list.map((f, i) => `${i + 1}. [${f.kgiCode || f.code}] ${f.name} (${getPayoutMode(f) === "unit" ? "配單位數" : "配息"}/${f.freq}/${f.curr})｜配息率 ${fmtPct(f.yield, false)}｜10Y本金 ${fmtPct(f.nav10y)}｜10Y含息 ${fmtPct(f.total10y)}`)
       ];
       navigator.clipboard?.writeText(lines.join("\n"))
         .then(() => showToast(`已複製 ${list.length} 檔名單`))
